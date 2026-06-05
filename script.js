@@ -8,8 +8,6 @@ let map = new maplibregl.Map({
 const markerEl = document.createElement("div");
 markerEl.className = "user-car-marker";
 
-let currentMarkerPos = [0, 0];
-
 const cta = document.querySelector(".cta");
 
 cta.addEventListener("click", (e) => {
@@ -25,11 +23,16 @@ cta.addEventListener("click", (e) => {
 let geolocationId;
 
 let positions = [];
+let marker;
 
 function start() {
   cta.setAttribute("type", "stop");
 
-  const marker = new maplibregl.Marker().setLngLat(currentMarkerPos).addTo(map);
+  marker = new maplibregl.Marker({
+    color: "oklch(62.3% 0.214 259.815)",
+  })
+    .setLngLat([0, 0])
+    .addTo(map);
 
   geolocationId = navigator.geolocation.watchPosition(
     (position) => {
@@ -54,7 +57,10 @@ function start() {
 
 function stop() {
   cta.setAttribute("type", "start");
-
+  if (marker) {
+    marker.remove();
+    marker = undefined;
+  }
   console.log(positions);
   saveReadingsToJson();
 
